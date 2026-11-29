@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}Technical view · MiniCloud{% endblock %}
+{% block content %}
+<header><div><p class="eyebrow">LIVE DATA FROM BOTH SYSTEMS</p><h1>Under the hood</h1><p class="subtitle">Two storage systems, two purposes. This view reads real data from both.</p></div><a class="button" href="{{ url_for('technique') }}">Refresh</a></header>
+<section class="card architecture">
+  <div class="arch-node"><strong>Browser</strong><small>Upload / Download</small></div><div class="arrow">↓ HTTP ↑</div>
+  <div class="arch-node backend"><strong>Flask backend</strong><small>Connects both storage systems</small></div>
+  <div class="branches"><div><div class="arrow">↓ SQL ↑</div><div class="arch-node pg"><strong>PostgreSQL</strong><small>Metadata · files table</small></div></div><div><div class="arrow">↓ S3-API ↑</div><div class="arch-node s3"><strong>MinIO</strong><small>File contents · Bucket {{ bucket }}</small></div></div></div>
+</section>
+{% if only_sql or only_s3 %}
+<div class="notice error"><strong>Mismatch detected.</strong> Only in SQL: {{ only_sql|length }} · Only in MinIO: {{ only_s3|length }}. Changes made directly in the console can cause these mismatches.</div>
+{% else %}
+<div class="notice success">✓ Object keys in PostgreSQL and MinIO match ({{ rows|length }} files).</div>
+{% endif %}
+<section class="card tech-card">
+ <div class="section-head"><div><p class="eyebrow blue">01 / RELATIONAL DATABASE</p><h2>PostgreSQL</h2><p>Metadata from the <code>files</code> table – no file contents.</p></div><span class="pill blue">{{ rows|length }} rows</span></div>
+ <pre>SELECT * FROM files ORDER BY uploaded_at DESC;</pre>
+ <div class="table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Object Key</th><th>Bytes</th><th>MIME type</th><th>Date</th></tr></thead><tbody>
+ {% for row in rows %}<tr><td class="key">{{ row.id }}</td><td>{{ row.original_name }}</td><td class="key">{{ row.object_key }}</td><td>{{ row.size_bytes }}</td><td>{{ row.content_type }}</td><td>{{ row.uploaded_at|date }}</td></tr>{% else %}<tr><td colspan="6" class="empty">The table is empty.</td></tr>{% endfor %}
+ </tbody></table></div>
+</section>
+<section class="card tech-card">
+ <div class="section-head"><div><p class="eyebrow teal">02 / OBJECT STORAGE</p><h2>MinIO</h2><p>Objects in the private bucket <code>{{ bucket }}</code>.</p></div><span class="pill teal">{{ objects|length }} objects</span></div>
+ <pre>storage.list_objects("{{ bucket }}", recursive=True)</pre>
+ <div class="table-wrap"><table><thead><tr><th>Object Key</th><th>Bytes</th><th>Last modified</th><th>ETag</th></tr></thead><tbody>
+ {% for object in objects %}<tr><td class="key">{{ object.object_name }}</td><td>{{ object.size }}</td><td>{{ object.last_modified|date }}</td><td class="key">{{ object.etag }}</td></tr>{% else %}<tr><td colspan="4" class="empty">The bucket is empty.</td></tr>{% endfor %}
+ </tbody></table></div>
+ <p><a href="http://localhost:9001" target="_blank" rel="noopener noreferrer">Open MinIO console ↗</a></p>
+</section>
+<div class="callout"><strong>The object key is the link.</strong> The backend reads the key from the database and uses it to retrieve the corresponding object from MinIO.</div>
+{% endblock %}

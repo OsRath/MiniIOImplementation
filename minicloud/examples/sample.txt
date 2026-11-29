@@ -1,0 +1,4 @@
+MiniCloud – sample file
+
+This file is stored as an object in the MinIO bucket cloud-files.
+PostgreSQL stores only its metadata and object key.

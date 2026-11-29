@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}Share file · MiniCloud{% endblock %}
+{% block content %}
+<header><div><p class="eyebrow">PRESIGNED URL</p><h1>Share file</h1><p class="subtitle">{{ row.original_name }}</p></div></header>
+<section class="card share-card">
+ <h2>Temporary download link</h2><p>MinIO accepts this signed link for 60 seconds. After that, it expires. The bucket itself remains private.</p>
+ <div id="countdown" data-seconds="60" class="countdown" role="status">60 seconds</div>
+ <textarea id="share-link" rows="5" readonly aria-label="Signed download link">{{ link }}</textarea>
+ <div class="actions"><button type="button" class="primary" id="copy-link">Copy link</button><a class="button" href="{{ link }}" target="_blank" rel="noopener noreferrer">Test download ↗</a><a class="button" href="{{ url_for('share', file_id=row.id) }}">Generate new link</a></div>
+ <p class="muted" id="copy-status" role="status"></p>
+ <p class="muted">In this local demo, the link only works on the computer running Docker. The countdown is a visual indicator; MinIO checks the actual expiration time on the server.</p>
+</section><p><a href="{{ url_for('index') }}">← Back to my files</a></p>
+{% endblock %}

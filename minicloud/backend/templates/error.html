@@ -1,0 +1,3 @@
+{% extends 'base.html' %}
+{% block title %}Error · MiniCloud{% endblock %}
+{% block content %}<h1>Notice</h1><div class="notice error">{{ message }}</div><a class="button" href="{{ url_for('index') }}">Back to the cloud</a>{% endblock %}

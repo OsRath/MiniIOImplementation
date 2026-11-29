@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}MiniCloud{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script defer src="{{ url_for('static', filename='app.js') }}"></script>
+</head>
+<body>
+<aside class="sidebar">
+  <a class="brand" href="{{ url_for('index') }}"><span class="logo">☁</span> MiniCloud</a>
+  <p class="nav-label">WORKSPACE</p>
+  <nav>
+    <a class="{{ 'active' if request.endpoint == 'index' else '' }}" href="{{ url_for('index') }}">▤ &nbsp; My files</a>
+    <a class="{{ 'active' if request.endpoint == 'technique' else '' }}" href="{{ url_for('technique') }}">⌘ &nbsp; Technical view</a>
+    <a href="http://localhost:9001" target="_blank" rel="noopener noreferrer">↗ &nbsp; MinIO console</a>
+  </nav>
+  <div class="side-note"><span class="dot"></span> Local demo<br><small>Flask · PostgreSQL · MinIO</small></div>
+</aside>
+<main>
+  <div class="topline"><span>OBJECT STORAGE / LIVE DEMO</span><span class="badge">LOCAL</span></div>
+  {% for category, message in get_flashed_messages(with_categories=true) %}
+    <div role="status" class="notice {{ category }}">{{ message }}</div>
+  {% endfor %}
+  {% block content %}{% endblock %}
+  <footer>MiniCloud · A learning project for backend architecture</footer>
+</main>
+</body>
+</html>
