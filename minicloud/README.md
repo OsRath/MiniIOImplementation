@@ -28,7 +28,7 @@ On the first run, MinIO is compiled from a pinned release of the official Commun
 | MinIO S3 API | http://localhost:9000 | Used by the application |
 | Health status | http://localhost:8080/health | JSON health check |
 
-PostgreSQL is accessible only within the Docker network. All three published ports are bound to 127.0.0.1. The demo is intended for your own computer, not public hosting.
+PostgreSQL is accessible only within the Docker network. All three published ports are bound to 127.0.0.1. 
 
 ## 2. Live demonstration (approximately 5 minutes)
 
@@ -145,9 +145,6 @@ docker compose up -d --no-build
 - MinIO build fails: check internet connectivity, free disk space, Docker memory and the build output. The build downloads the official Go source code and its dependencies. If you already have a compatible MinIO image, you may replace `build: ./minio` in Compose with `image: <your-image>`. The image must support the configured server command; its health check may also need adjustment.
 - Signed link is invalid: generate a new link, open it within 60 seconds, do not change `localhost:9000` in the URL, and check your system clock.
 
-## 6. Intentional limitations
-
-This is a single-user learning demo without user accounts, permission management, TLS, a production web server, backups or high availability. It uses fixed demo credentials and allows a maximum of 25 MiB per upload. Files are processed in memory for simplicity. Do not use it for sensitive data or as a production cloud system. The MinIO Community Edition is archived and no longer regularly maintained; use this setup locally for learning only. PostgreSQL and MinIO use separate persistent Docker volumes. A crash between SQL and S3 operations may cause inconsistencies. The technical view reports missing or extra object keys but does not automatically repair them.
 
 ### Sources and licenses
 

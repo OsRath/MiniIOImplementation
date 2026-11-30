@@ -8,6 +8,6 @@
  <textarea id="share-link" rows="5" readonly aria-label="Signed download link">{{ link }}</textarea>
  <div class="actions"><button type="button" class="primary" id="copy-link">Copy link</button><a class="button" href="{{ link }}" target="_blank" rel="noopener noreferrer">Test download ↗</a><a class="button" href="{{ url_for('share', file_id=row.id) }}">Generate new link</a></div>
  <p class="muted" id="copy-status" role="status"></p>
- <p class="muted">In this local demo, the link only works on the computer running Docker. The countdown is a visual indicator; MinIO checks the actual expiration time on the server.</p>
+ <p class="muted">Link only works on the computer running Docker. The countdown is a visual indicator; MinIO checks the actual expiration time on the server.</p>
 </section><p><a href="{{ url_for('index') }}">← Back to my files</a></p>
 {% endblock %}

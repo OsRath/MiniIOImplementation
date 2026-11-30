@@ -22,11 +22,18 @@ MAX_FILE = 25 * 1024 * 1024
 app.config.update(MAX_CONTENT_LENGTH=MAX_FILE + 1024 * 1024,
                   SESSION_COOKIE_SAMESITE='Strict', SESSION_COOKIE_HTTPONLY=True)
 DATABASE_URL = os.getenv('DATABASE_URL', 'postgresql://cloud:cloud-demo-password@localhost:5432/minicloud')
+
+
+## Step 1: Initialize MinIO Bucket
+
 BUCKET = os.getenv('MINIO_BUCKET', 'cloud-files')
+
+
+
 ACCESS_KEY = os.getenv('MINIO_ACCESS_KEY', 'demo-admin')
 SECRET_KEY = os.getenv('MINIO_SECRET_KEY', 'demo-minio-password')
 # Fixed region: the public client can sign URLs without contacting
-# localhost:9000 from inside the backend container.
+# localhost:9000 from inside the backend container
 storage = Minio(os.getenv('MINIO_ENDPOINT', 'localhost:9000'),
                 access_key=ACCESS_KEY, secret_key=SECRET_KEY, secure=False, region='us-east-1')
 public_storage = Minio(os.getenv('MINIO_PUBLIC_ENDPOINT', 'localhost:9000'),
@@ -105,6 +112,10 @@ def upload():
     if not item or not item.filename:
         flash('Please select a file.', 'error')
         return redirect(url_for('index'))
+
+
+## Step 2: Upload to MinIO and store metadata in PostgreSQL
+
     # Display filename; a random key prevents collisions.
     name = item.filename.replace('\\', '/').rsplit('/', 1)[-1].strip()
     if not name or name in ('.', '..') or len(name) > 255 or any(ord(c) < 32 or ord(c) == 127 for c in name):
